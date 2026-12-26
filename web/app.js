@@ -178,42 +178,38 @@ function inspeccionar(c14) {
     const s16 = { face: c14.face, level: 16, i: (c14.i << 2) + a, j: (c14.j << 2) + b };
     if (E.has(clave(s16)) || E.has(clave(padre(s16, 15)))) escaneados++;
   }
-  // Escala por tramos para que las marcas 2 / 6 / 20 no se encimen.
-  const TRAMOS = [[0, 0], [2, 16], [6, 40], [20, 88], [24, 100]];
-  const pct = v => {
-    v = Math.min(v, 24);
-    for (let k = 1; k < TRAMOS.length; k++) {
-      const [a, pa] = TRAMOS[k - 1], [b, pb] = TRAMOS[k];
-      if (v <= b) return `${pa + (v - a) / (b - a) * (pb - pa)}%`;
-    }
-    return '100%';
-  };
+  const ORD = ['', '1.er', '2.º', '3.er'];
   let frase;
-  if (!s.n) frase = 'Aún no hay pokeparadas. Con <strong>2</strong> aparece el primer gimnasio.';
-  else if (s.siguiente == null) frase = 'Tiene el máximo de <strong>3 gimnasios</strong>.';
-  else frase = `Falta${s.faltan === 1 ? '' : 'n'} <strong>${s.faltan}</strong> para el gimnasio n.º ${s.esperado + 1}.`;
+  if (!s.n) frase = 'Sin pokeparadas todavía. Con 2 aparece el primer gimnasio.';
+  else if (s.siguiente == null) frase = 'Tiene el máximo: 3 gimnasios.';
+  else frase = `Falta${s.faltan === 1 ? '' : 'n'} ${s.faltan} para el ${ORD[s.esperado + 1]} gimnasio.`;
   const alertas = [];
   if (s.n && s.actuales !== s.esperado) alertas.push(`El mapa muestra ${s.actuales} gimnasio${s.actuales === 1 ? '' : 's'} y la regla indica ${s.esperado}. Puede haber gimnasios patrocinados o zonas sin escanear.`);
   if (escaneados < 16) alertas.push(escaneados
-    ? `Solo ${escaneados} de 16 sectores de esta celda se han escaneado con el filtro PokéStops: puede haber pokeparadas que aún no están en PPCell.`
-    : 'Esta celda aún no se ha escaneado con el filtro PokéStops: puede haber pokeparadas que aún no están en PPCell.');
+    ? `Solo ${escaneados} de 16 sectores están escaneados: puede haber pokeparadas que aún no están en PPCell.`
+    : 'Esta celda aún no se ha escaneado: puede haber pokeparadas que aún no están en PPCell.');
+  const escaneo = escaneados >= 16 ? '<span class="lcd-escaneo">Escaneada</span>'
+    : `<span class="lcd-escaneo parcial">${escaneados ? `Escaneo ${escaneados}/16` : 'Sin escanear'}</span>`;
+  const gim = k => `<svg viewBox="0 0 20 22" aria-hidden="true"><path class="${k < s.esperado ? 'lleno' : 'libre'}" stroke-width="1.6" d="M10 1.5 18.5 6.3v9.4L10 20.5 1.5 15.7V6.3z"/></svg>`;
+  const seg = Array.from({ length: 20 }, (_, k) => `<i class="${k < s.n ? 'on' : ''}"></i>`).join('');
+  const marcas = UMBRALES_GIM.map((u, k) => `<span style="grid-column:${(UMBRALES_GIM[k - 1] || 0) + 1} / ${u + 1}">${u}</span>`).join('');
 
   $('inspector').innerHTML = `
-    <div class="insp-titulo"><h2>Celda de gimnasios</h2><span class="nota">nivel 14</span></div>
-    <p class="insp-cifra">${s.n}<small>pokeparadas y gimnasios</small></p>
-    <p class="insp-frase">${frase}</p>
-    <div class="medidor" role="img" aria-label="${s.n} de 20 para el máximo de gimnasios">
-      <div class="medidor-pista"><div class="medidor-real" style="width:${pct(s.n)}"></div></div>
-      ${UMBRALES_GIM.map(u => `<div class="medidor-marca" style="left:${pct(u)}"><span>${u}</span></div>`).join('')}
+    <div class="lcd-cab"><h2>Celda de gimnasios (nivel 14)</h2>${escaneo}</div>
+    <div class="lcd-cifra"><b>${s.n}</b><span>pokeparadas<br>y gimnasios</span></div>
+    <div class="gims">${[0, 1, 2].map(gim).join('')}<span>${s.esperado} de 3 gimnasios</span></div>
+    <div role="img" aria-label="${Math.min(s.n, 20)} de 20; con 2, 6 y 20 aparecen el 1.º, 2.º y 3.er gimnasio">
+      <div class="barra">${seg}</div>
+      <div class="barra-marcas" aria-hidden="true">${marcas}</div>
     </div>
-    <p class="nota medidor-leyenda">Con 2, 6 y 20 pokeparadas aparecen el 1.º, 2.º y 3.er gimnasio.</p>
-    <dl class="insp-tabla">
+    <p class="lcd-frase">${frase}</p>
+    <dl class="lcd-datos">
       <div><dt>Paradas</dt><dd>${r?.paradas || 0}</dd></div>
       <div><dt>Gimnasios</dt><dd>${s.actuales}</dd></div>
       <div><dt>Nodos</dt><dd>${r?.nodos || 0}</dd></div>
+      <div><dt>Celdas L17</dt><dd>${ocupadas17}<small>/64</small></dd></div>
     </dl>
-    <p class="nota">${ocupadas17} de 64 celdas L17 ocupadas. Los nodos no cuentan para gimnasios.</p>
-    ${alertas.map(a => `<p class="insp-alerta">${a}</p>`).join('')}`;
+    ${alertas.map(t => `<p class="lcd-alerta">${t}</p>`).join('')}`;
 }
 
 // ---------------------------------------------------------------- Popups
@@ -252,12 +248,14 @@ async function pintarEstadoSync(extra = '') {
 let sincronizando = false;
 async function sincronizar() {
   if (sincronizando) return; sincronizando = true;
-  $('sincronizar').disabled = true; $('sincronizar').textContent = 'Actualizando…';
+  $('sincronizar').disabled = true; $('sincronizar').textContent = 'Actualizando…'; $('leds').dataset.estado = 'sync';
   try {
     const r = await datos.sincronizar();
     const n = Object.values(r).reduce((a, b) => a + b, 0);
     if (n) await cargarCache(); else await pintarEstadoSync();
+    $('leds').dataset.estado = 'ok';
   } catch (e) {
+    $('leds').dataset.estado = 'error';
     await pintarEstadoSync(` No se pudo actualizar (${e.message}); se muestran los datos guardados.`);
   } finally { sincronizando = false; $('sincronizar').disabled = false; $('sincronizar').textContent = 'Actualizar'; }
 }
@@ -299,18 +297,18 @@ const lista = $('buscar-resultados');
 $('buscar').addEventListener('submit', async e => {
   e.preventDefault();
   const q = $('buscar-texto').value.trim(); if (!q) return;
-  lista.hidden = false; lista.innerHTML = '<li class="nota" style="padding:8px 12px">Buscando…</li>';
+  lista.hidden = false; lista.innerHTML = '<li class="nota">Buscando…</li>';
   try {
     const c = map.getCenter();
     const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=es&q=${encodeURIComponent(q)}&viewbox=${c.lng - 3},${c.lat + 3},${c.lng + 3},${c.lat - 3}`;
     const res = await (await fetch(url)).json();
-    lista.innerHTML = res.length ? '' : '<li class="nota" style="padding:8px 12px">Sin resultados.</li>';
+    lista.innerHTML = res.length ? '' : '<li class="nota">Sin resultados para esa búsqueda.</li>';
     for (const r of res) {
       const li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.textContent = r.display_name;
       b.addEventListener('click', () => { map.flyTo({ center: [+r.lon, +r.lat], zoom: 16 }); lista.hidden = true; });
       li.append(b); lista.append(li);
     }
-  } catch (err) { lista.innerHTML = `<li class="nota" style="padding:8px 12px">Error al buscar: ${esc(err.message)}</li>`; }
+  } catch (err) { lista.innerHTML = `<li class="nota">No se pudo buscar (${esc(err.message)}). Revisa tu conexión.</li>`; }
 });
 document.addEventListener('click', e => { if (!$('buscar').contains(e.target)) lista.hidden = true; });

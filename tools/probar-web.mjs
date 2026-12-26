@@ -2,10 +2,10 @@
 // node tools/probar-web.mjs <url> <captura.png> [segundos] [ancho alto]
 import { writeFileSync } from 'node:fs';
 const [url, png, seg = '8', ancho, alto] = process.argv.slice(2);
-let tabs = await (await fetch('http://127.0.0.1:9222/json')).json();
+let tabs = await (await fetch(`http://127.0.0.1:${process.env.CDP_PORT || 9222}/json`)).json();
 let page = tabs.find(t => t.type === 'page' && t.url.startsWith(url.split('#')[0].replace(/\/$/, '')));
-if (!page) page = await (await fetch(`http://127.0.0.1:9222/json/new?${encodeURI(url)}`, { method: 'PUT' })).json();
-await fetch(`http://127.0.0.1:9222/json/activate/${page.id}`);
+if (!page) page = await (await fetch(`http://127.0.0.1:${process.env.CDP_PORT || 9222}/json/new?${encodeURI(url)}`, { method: 'PUT' })).json();
+await fetch(`http://127.0.0.1:${process.env.CDP_PORT || 9222}/json/activate/${page.id}`);
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 let id = 0; const pend = new Map();
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });

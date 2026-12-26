@@ -23,14 +23,14 @@ Foco inicial: Región de Los Ríos. Los datos no están limitados a una región.
 
 1. Instala la extensión (ver abajo) y pega tu clave personal en su ventana.
 2. Abre https://pokemongo.com/en/map e inicia sesión.
-3. Recorre cada zona con el zoom al máximo (rueda del mouse, hasta ver las calles con detalle), dos veces:
-   - sin filtros: importa gimnasios y nodos;
-   - con el filtro "PokéStops" activo: importa pokeparadas y marca la zona como escaneada.
+3. Acerca el zoom al máximo y luego aléjate **un paso**. Sin filtros, recorre la zona: a ese zoom el mapa entrega
+   pokeparadas, gimnasios y nodos completos, y la extensión marca la zona como escaneada.
 4. La extensión sube los datos cada 30 segundos. Su ventana avisa si el filtro está apagado o si el mapa solo está mostrando una muestra (falta zoom).
 
 Detalles medidos del mapa oficial:
 - Hace una consulta por tipo de POI y solo pide pokeparadas con el filtro "PokéStops".
-- Con poco zoom consulta celdas grandes (nivel 13 o menos) y devuelve solo una muestra: en una prueba llegaron 40 de 141 pokeparadas. Las consultas de nivel 16 vienen completas, y solo esas marcan la zona como escaneada.
+- Con poco zoom consulta celdas grandes (nivel 13 o menos) y devuelve solo una muestra: en una prueba llegaron 40 de 141 pokeparadas.
+- Un paso alejado del zoom máximo pide celdas de nivel 15 con todos los tipos y responde desglosado en nivel 16: completo. Eso, o el zoom máximo (nivel 16), marca la zona como escaneada.
 
 ## Instalar la extensión
 
@@ -61,6 +61,8 @@ update public.claves_extension set activa = false where nombre = 'Nombre';
 node tools/servir.mjs          # web en http://127.0.0.1:5173/
 node tools/probar-s2.mjs       # valida la geometría S2 contra ids reales del mapa oficial
 node tools/chrome-dev.mjs      # Chrome de pruebas con la extensión cargada (recarga: GET http://127.0.0.1:9333/recargar)
+node tools/barrer.mjs 13 15 800 600   # barre el mapa oficial en zigzag desde la vista actual (esquina noroeste)
+node tools/barrer.mjs ir -4250 -4150  # solo desplaza la vista (px; negativo = oeste / norte)
 ```
 
 ## Publicación de la web

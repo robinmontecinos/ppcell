@@ -5,60 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PPCell · Planificador de pokeparadas</title>
 <meta name="description" content="Celdas S2 nivel 14 y 17 con las pokeparadas, gimnasios y nodos de la comunidad, para decidir dónde postular nuevas pokeparadas.">
-<meta name="theme-color" content="#1C2B22">
+<meta name="theme-color" content="#CF2E3E">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@800&family=Saira:wdth,wght@80..100,400..800&display=swap">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 <div id="mapa" aria-label="Mapa con celdas S2 y puntos de interés"></div>
 
-<aside id="panel" aria-label="Panel de PPCell">
-  <button id="plegar" class="plegar" aria-expanded="true" aria-controls="panel-cuerpo" title="Mostrar u ocultar el panel">
-    <span class="marca">PPCell</span><span class="plegar-icono" aria-hidden="true"></span>
+<aside id="panel" class="dex" aria-label="Panel de PPCell">
+  <button id="plegar" class="dex-cabeza" aria-expanded="true" aria-controls="panel-cuerpo" title="Mostrar u ocultar el panel">
+    <span class="lente" aria-hidden="true"></span>
+    <span id="leds" class="leds" data-estado="sync" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="marca">PPCell</span>
+    <span class="plegar-icono" aria-hidden="true"></span>
   </button>
 
-  <div id="panel-cuerpo">
+  <div id="panel-cuerpo" class="dex-cuerpo">
     <form id="buscar" class="buscar" role="search">
       <label for="buscar-texto" class="oculto">Buscar un lugar</label>
-      <input id="buscar-texto" type="search" placeholder="Buscar un lugar (ej. Paillaco)" autocomplete="off">
+      <input id="buscar-texto" type="search" placeholder="Buscar un lugar, ej. Paillaco" autocomplete="off">
       <ul id="buscar-resultados" class="resultados" hidden></ul>
     </form>
 
-    <section id="inspector" class="bloque" aria-live="polite">
-      <p class="vacio">Toca el mapa para ver la celda de gimnasios (nivel 14) de ese lugar.</p>
+    <section class="bisel" aria-label="Lectura de la celda">
+      <span class="bisel-luces" aria-hidden="true"><i></i><i></i></span>
+      <div id="inspector" class="lcd" aria-live="polite">
+        <p class="lcd-vacio">Toca el mapa para leer la celda de gimnasios de ese lugar.</p>
+      </div>
+      <span class="bisel-rejilla" aria-hidden="true"></span>
     </section>
 
-    <section class="bloque">
-      <h2>Capas</h2>
-      <div class="capas" id="capas">
-        <label class="capa"><input type="checkbox" data-capa="l14" checked><span class="muestra l14"></span>Celdas de gimnasio (L14)</label>
-        <label class="capa"><input type="checkbox" data-capa="l17" checked><span class="muestra l17"></span>Celdas de pokeparada (L17)</label>
-        <label class="capa"><input type="checkbox" data-capa="pokeparada" checked><span class="muestra punto parada"></span>Pokeparadas</label>
-        <label class="capa"><input type="checkbox" data-capa="gimnasio" checked><span class="muestra punto gimnasio"></span>Gimnasios</label>
-        <label class="capa"><input type="checkbox" data-capa="nodo" checked><span class="muestra punto nodo"></span>Nodos energéticos</label>
-        <label class="capa"><input type="checkbox" data-capa="radio"><span class="muestra radio"></span>Radio de 20 m</label>
-        <label class="capa"><input type="checkbox" data-capa="cobertura"><span class="muestra cobertura"></span>Zonas escaneadas</label>
+    <section class="botonera" aria-labelledby="t-capas">
+      <h2 id="t-capas">Qué se ve en el mapa</h2>
+      <div class="teclas">
+        <label class="tecla"><input type="checkbox" data-capa="l14" checked><span class="muestra l14"></span>Celdas de gimnasio</label>
+        <label class="tecla"><input type="checkbox" data-capa="l17" checked><span class="muestra l17"></span>Celdas de pokeparada</label>
+        <label class="tecla"><input type="checkbox" data-capa="pokeparada" checked><span class="muestra punto parada"></span>Pokeparadas</label>
+        <label class="tecla"><input type="checkbox" data-capa="gimnasio" checked><span class="muestra punto gimnasio"></span>Gimnasios</label>
+        <label class="tecla"><input type="checkbox" data-capa="nodo" checked><span class="muestra punto nodo"></span>Nodos</label>
+        <label class="tecla"><input type="checkbox" data-capa="radio"><span class="muestra radio"></span>Radio de 20 m</label>
+        <label class="tecla ancha"><input type="checkbox" data-capa="cobertura"><span class="muestra cobertura"></span>Zonas ya escaneadas</label>
       </div>
-      <div class="base" role="radiogroup" aria-label="Mapa base">
-        <label><input type="radio" name="base" value="satelite" checked> Satélite</label>
-        <label><input type="radio" name="base" value="calles"> Calles</label>
+      <div class="interruptor" role="radiogroup" aria-label="Mapa base">
+        <label><input type="radio" name="base" value="satelite" checked><span>Satélite</span></label>
+        <label><input type="radio" name="base" value="calles"><span>Calles</span></label>
       </div>
     </section>
 
-    <section class="bloque">
-      <h2>Datos</h2>
-      <p id="sync-estado" class="nota">Cargando datos guardados…</p>
-      <div class="fila botones">
-        <button id="sincronizar" type="button" class="secundario">Actualizar</button>
-        <button id="exp-csv" type="button" class="secundario">CSV</button>
-        <button id="exp-geojson" type="button" class="secundario">GeoJSON</button>
-        <button id="exp-kml" type="button" class="secundario">KML</button>
+    <section class="datos" aria-labelledby="t-datos">
+      <h2 id="t-datos">Datos</h2>
+      <p id="sync-estado" class="datos-estado">Cargando datos guardados…</p>
+      <div class="datos-botones">
+        <button id="sincronizar" type="button" class="boton-goma">Actualizar</button>
+        <span class="exportar" role="group" aria-label="Descargar lo que se ve en pantalla">
+          <button id="exp-csv" type="button" class="boton-chico">CSV</button>
+          <button id="exp-geojson" type="button" class="boton-chico">GeoJSON</button>
+          <button id="exp-kml" type="button" class="boton-chico">KML</button>
+        </span>
       </div>
-      <p class="nota">Las exportaciones incluyen lo que se ve en pantalla.</p>
+      <p class="datos-nota">Las descargas incluyen solo lo que se ve en pantalla.</p>
     </section>
   </div>
 </aside>

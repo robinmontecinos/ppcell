@@ -9,7 +9,7 @@
 import { writeFileSync } from 'node:fs';
 
 const [cmd, filtro, ...args] = process.argv.slice(2);
-const tabs = await (await fetch('http://127.0.0.1:9222/json')).json();
+const tabs = await (await fetch(`http://127.0.0.1:${process.env.CDP_PORT || 9222}/json`)).json();
 const pages = tabs.filter(t => t.type === 'page');
 if (cmd === 'list') { for (const p of pages) console.log(p.id, '|', p.title, '|', p.url); process.exit(0); }
 const page = pages.find(p => p.url.includes(filtro) || p.id === filtro);

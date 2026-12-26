@@ -17,9 +17,9 @@ async function pintar() {
   const enMuestra = stats.ultimaMuestra && Date.now() - stats.ultimaMuestra < 15 * 60 * 1000
     && (!stats.ultimaConParadas || stats.ultimaMuestra - stats.ultimaConParadas > 60 * 1000);
   $('consejo').textContent = enMuestra
-    ? 'El mapa oficial está mostrando solo una muestra de las pokeparadas. Acerca más el zoom (rueda del mouse) hasta ver las calles con detalle.'
+    ? 'El mapa oficial está mostrando solo una muestra de las pokeparadas. Acerca más el zoom: al máximo o un paso antes.'
     : sinFiltro
-      ? 'Estás importando gimnasios y nodos. Para las pokeparadas, activa el filtro "PokéStops" del mapa oficial y recorre la zona otra vez.'
+      ? 'Llegan gimnasios y nodos, pero no pokeparadas. Quita los filtros del mapa oficial o acerca más el zoom.'
       : '';
   $('pausar').textContent = pausado ? 'Reanudar captura' : 'Pausar captura';
   if (clave && !$('clave').value) $('clave').placeholder = '•••••••• (guardada)';
