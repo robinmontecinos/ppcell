@@ -69,14 +69,20 @@
     // (el mapa hace una consulta por tipo; solo pide pokeparadas con el filtro PokéStops activo, y con poco
     // zoom usa celdas grandes y devuelve solo una muestra).
     // Medido: una consulta L13 con PokéStops devolvió 40 de 141 pokeparadas (muestra); las L16 vienen completas.
+    // Medido después: a un paso del zoom máximo el mapa pide celdas L15, pero la respuesta llega desglosada
+    // en celdas L16 (completa, ~4 objetos por celda L15). Si toda la respuesta viene en L16 o más fino, la
+    // consulta está completa y la celda pedida (≥ L15) cuenta como escaneada.
     const NIVEL_MIN = 16;
     const tipos = tiposPorCelda(cuerpoPeticion);
+    const nivelMinResp = Array.isArray(s2) && s2.length ? Math.min(...s2.map(c => nivelCelda(c.s2CellId))) : -1;
+    const respuestaFina = nivelMinResp >= NIVEL_MIN;
     const celdasL16 = [];
     let l16SinParadas = false, muestra = false;
     if (tipos.size) {
       for (const [c, t] of tipos) {
         const n = nivelCelda(c);
-        if (n < NIVEL_MIN) { if (t.has('PGO_POKESTOP')) muestra = true; continue; }
+        const completa = n >= NIVEL_MIN || (n >= 15 && respuestaFina);
+        if (!completa) { if (t.has('PGO_POKESTOP')) muestra = true; continue; }
         if (t.has('PGO_POKESTOP')) celdasL16.push({ celda: c, nivel: n }); else l16SinParadas = true;
       }
     } else if (respuestaConParadas && Array.isArray(s2)) {
