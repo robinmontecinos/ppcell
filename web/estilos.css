@@ -9,7 +9,6 @@
   --parada: #1E88FF;
   --gimnasio: #FF5A3C;
   --nodo: #E040FB;
-  --plan: #FFB300;
   --l14: #00C853;
   --l17: #B9F6CA;
   --radio: 10px;
@@ -59,8 +58,6 @@ button {
 button:hover { background: var(--musgo-osc); }
 button.secundario { background: #fff; color: var(--alerce); box-shadow: inset 0 0 0 1px var(--liquen); }
 button.secundario:hover { box-shadow: inset 0 0 0 1px var(--musgo); background: #fff; }
-button.principal[aria-pressed=true] { background: var(--plan); color: var(--alerce); }
-button.enlace { background: none; color: var(--musgo); padding: 6px 0; font-weight: 400; text-decoration: underline; }
 button:disabled { opacity: .55; cursor: default; }
 .fila { display: flex; gap: 6px; align-items: center; }
 .fila.botones { flex-wrap: wrap; margin-top: 8px; }
@@ -85,7 +82,6 @@ button:disabled { opacity: .55; cursor: default; }
 .muestra.parada { background: var(--parada); }
 .muestra.gimnasio { background: var(--gimnasio); }
 .muestra.nodo { background: var(--nodo); }
-.muestra.plan { background: var(--plan); border-style: dashed; border-color: var(--alerce); }
 .muestra.radio { border-radius: 50%; width: 14px; height: 14px; margin: 0 2px; border: 1.5px dashed var(--alerce); background: rgba(255,255,255,.6); }
 .muestra.cobertura { background: repeating-linear-gradient(45deg, rgba(30,136,255,.45) 0 3px, transparent 3px 6px); border: 1px solid rgba(30,136,255,.7); }
 .base { display: flex; gap: 16px; margin-top: 10px; font-size: 14px; }
@@ -102,9 +98,8 @@ button:disabled { opacity: .55; cursor: default; }
 .medidor-leyenda { margin: 0 0 10px; }
 .insp-cifra { margin: 6px 0 0; }
 .medidor-pista { position: absolute; left: 0; right: 0; top: 8px; height: 12px; border-radius: 6px; background: #dfe7e0; overflow: hidden; }
-.medidor-real, .medidor-plan { position: absolute; top: 0; bottom: 0; left: 0; }
+.medidor-real { position: absolute; top: 0; bottom: 0; left: 0; }
 .medidor-real { background: var(--musgo); }
-.medidor-plan { background: repeating-linear-gradient(90deg, var(--plan) 0 4px, rgba(255,179,0,.35) 4px 7px); }
 .medidor-marca { position: absolute; top: 2px; width: 2px; height: 24px; background: var(--alerce); transform: translateX(-1px); }
 .medidor-marca span { position: absolute; top: 25px; left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--gris); white-space: nowrap; }
 .insp-tabla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 0; }
@@ -119,31 +114,16 @@ button:disabled { opacity: .55; cursor: default; }
 .pop .tipo { margin: 0 0 6px; font-size: 13px; color: var(--gris); }
 .pop img { display: block; width: 100%; max-height: 140px; object-fit: cover; border-radius: 6px; margin: 6px 0; }
 .pop a { color: var(--musgo); font-weight: 700; }
-.form-plan { display: grid; gap: 8px; min-width: 240px; }
-.form-plan label { display: grid; gap: 3px; font-size: 13px; font-weight: 700; }
-.form-plan textarea { resize: vertical; }
-.alertas { margin: 0; padding: 0 0 0 16px; font-size: 13px; color: #7d1f1a; }
-.alertas:empty { display: none; }
-.alertas li.bien { color: var(--musgo-osc); }
-
-/* ---------- Aviso flotante ---------- */
-.aviso {
-  position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 4;
-  padding: 10px 16px; border-radius: 8px; background: var(--alerce); color: var(--niebla); font-size: 14px;
-  box-shadow: 0 4px 14px rgba(0,0,0,.3); max-width: calc(100vw - 32px);
-}
 
 /* ---------- Controles del mapa ---------- */
 .maplibregl-ctrl-group button { background-color: #fff; }
 .maplibregl-ctrl-group button:hover { background-color: var(--niebla); }
-body.agregando #mapa .maplibregl-canvas { cursor: crosshair; }
 
 /* ---------- Móvil: hoja inferior ---------- */
 @media (max-width: 720px) {
   #panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 55vh; border-radius: 14px 14px 0 0; }
   #panel.plegado { bottom: 0; }
   .plegar { padding: 14px 18px; }
-  .aviso { bottom: calc(55vh + 12px); }
   .maplibregl-ctrl-bottom-right { bottom: 56px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

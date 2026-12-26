@@ -1,6 +1,6 @@
 import * as maplibregl from './vendor/maplibre-gl.mjs';
 import { celdaDe, esquinas, centro, cubrir, clave, celdaDesdeId, padre } from './s2.js';
-import { agregar, estadoL14, UMBRALES_GIM, DISTANCIA_MINIMA_M, CUENTAN_PARA_GIM, distanciaM, gimnasiosEsperados } from './reglas.js';
+import { agregar, estadoL14, UMBRALES_GIM, DISTANCIA_MINIMA_M } from './reglas.js';
 import * as datos from './datos.js';
 import { aCSV, aGeoJSON, aKML, descargar } from './exportar.js';
 
@@ -9,18 +9,15 @@ const fmt = n => new Intl.NumberFormat('es-CL').format(n);
 const VALDIVIA = [-73.2459, -39.8142];
 const ZOOM_L14 = 11.5, ZOOM_ETQ14 = 13.5, ZOOM_L17 = 15.5;
 const TIPO_TXT = { pokeparada: 'Pokeparada', gimnasio: 'Gimnasio', nodo: 'Nodo energético', ruta: 'Ruta' };
-const ESTADO_TXT = { idea: 'Idea', postulado: 'Postulado', aceptado: 'Aceptado', rechazado: 'Rechazado' };
 
-const CAPAS_DEF = { l14: true, l17: true, pokeparada: true, gimnasio: true, nodo: true, plan: true, radio: false, cobertura: false };
+const CAPAS_DEF = { l14: true, l17: true, pokeparada: true, gimnasio: true, nodo: true, radio: false, cobertura: false };
 const est = {
-  pois: [], planificados: [], celdas: [],
+  pois: [], celdas: [],
   agg: { l14: new Map(), l17: new Map() },
   escaneadas: new Set(),          // claves de celdas L16 escaneadas
   sel14: null,                    // celda L14 seleccionada
   capas: { ...CAPAS_DEF, ...JSON.parse(localStorage.getItem('ppcell_capas') || '{}') },
   base: localStorage.getItem('ppcell_base') || 'satelite',
-  clave: localStorage.getItem('ppcell_clave'),
-  agregando: false,
   popup: null,
 };
 
@@ -58,12 +55,12 @@ const poligono = (c, props = {}) => { const e = esquinas(c); return { type: 'Fea
 const fijar = (id, fc) => map.getSource(id)?.setData(fc);
 
 map.on('load', () => {
-  for (const id of ['cobertura', 'c17ocup', 'c17', 'c14', 'sel14', 'c14etq', 'pois', 'plan']) map.addSource(id, { type: 'geojson', data: vacio() });
+  for (const id of ['cobertura', 'c17ocup', 'c17', 'c14', 'sel14', 'c14etq', 'pois']) map.addSource(id, { type: 'geojson', data: vacio() });
 
   map.addLayer({ id: 'cobertura', type: 'fill', source: 'cobertura', paint: { 'fill-color': '#1E88FF', 'fill-opacity': 0.16, 'fill-outline-color': 'rgba(30,136,255,0.6)' } });
   map.addLayer({ id: 'c17ocup', type: 'fill', source: 'c17ocup', minzoom: 14.5, paint: {
-    'fill-color': ['match', ['get', 'ocup'], 'parada', '#1E88FF', 'nodo', '#E040FB', 'plan', '#FFB300', '#ffffff'],
-    'fill-opacity': ['match', ['get', 'ocup'], 'plan', 0.38, 0.3] } });
+    'fill-color': ['match', ['get', 'ocup'], 'parada', '#1E88FF', 'nodo', '#E040FB', '#ffffff'],
+    'fill-opacity': 0.3 } });
   map.addLayer({ id: 'c17-borde', type: 'line', source: 'c17', minzoom: ZOOM_L17, paint: { 'line-color': 'rgba(0,0,0,0.35)', 'line-width': 2 } });
   map.addLayer({ id: 'c17', type: 'line', source: 'c17', minzoom: ZOOM_L17, paint: { 'line-color': '#B9F6CA', 'line-width': 1, 'line-opacity': 0.9 } });
   map.addLayer({ id: 'c14-borde', type: 'line', source: 'c14', minzoom: ZOOM_L14, paint: { 'line-color': 'rgba(0,0,0,0.55)', 'line-width': 5 } });
@@ -75,10 +72,6 @@ map.on('load', () => {
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 14, 4.5, 17, 7, 20, 10],
     'circle-color': ['match', ['get', 'tipo'], 'pokeparada', '#1E88FF', 'gimnasio', '#FF5A3C', 'nodo', '#E040FB', '#9e9e9e'],
     'circle-stroke-color': '#ffffff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, 0.8, 16, 1.6] } });
-  map.addLayer({ id: 'plan', type: 'circle', source: 'plan', paint: {
-    'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 5, 17, 8, 20, 11],
-    'circle-color': ['match', ['get', 'estado'], 'idea', '#FFB300', 'postulado', '#FFD54F', '#BDBDBD'],
-    'circle-stroke-color': '#1C2B22', 'circle-stroke-width': 2 } });
   map.addLayer({ id: 'c14etq', type: 'symbol', source: 'c14etq', minzoom: ZOOM_ETQ14, layout: {
     'text-field': ['get', 'texto'], 'text-font': ['Noto Sans Bold'], 'text-size': ['interpolate', ['linear'], ['zoom'], 13.5, 11, 17, 15],
     'text-line-height': 1.05, 'text-allow-overlap': false, 'text-padding': 4 },
@@ -87,16 +80,10 @@ map.on('load', () => {
     'text-field': ['coalesce', ['get', 'nombre'], ''], 'text-font': ['Noto Sans Regular'], 'text-size': 12,
     'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 9, 'text-optional': true },
     paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(0,0,0,0.75)', 'text-halo-width': 1.2 } });
-  map.addLayer({ id: 'plan-etq', type: 'symbol', source: 'plan', minzoom: 16, layout: {
-    'text-field': ['get', 'nombre'], 'text-font': ['Noto Sans Bold'], 'text-size': 12,
-    'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 9 },
-    paint: { 'text-color': '#FFE082', 'text-halo-color': 'rgba(0,0,0,0.8)', 'text-halo-width': 1.3 } });
 
   aplicarBase(); aplicarCapas(); radioSegunLatitud();
-  for (const l of ['pois', 'plan']) {
-    map.on('mouseenter', l, () => { if (!est.agregando) map.getCanvas().style.cursor = 'pointer'; });
-    map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; });
-  }
+  map.on('mouseenter', 'pois', () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'pois', () => { map.getCanvas().style.cursor = ''; });
   iniciarDatos();
 });
 map.on('moveend', () => { dibujarVista(); radioSegunLatitud(); });
@@ -112,9 +99,9 @@ function radioSegunLatitud() {
 
 function textoL14(r) {
   const s = estadoL14(r);
-  if (!s.n) return r?.plan ? `0\n+${r.plan} plan` : '';
+  if (!s.n) return '';
   const linea2 = s.siguiente == null ? 'máx. 3 gim' : `faltan ${s.faltan}`;
-  return `${s.n} · ${s.esperado} gim\n${linea2}${r.plan ? ` · +${r.plan} plan` : ''}`;
+  return `${s.n} · ${s.esperado} gim\n${linea2}`;
 }
 
 /** Recalcula las celdas visibles (L14/L17) según la vista actual. */
@@ -134,15 +121,13 @@ function dibujarVista() {
 
 /** Recalcula todo lo que depende de los datos (agregados, puntos, celdas ocupadas, cobertura). */
 function dibujarDatos() {
-  est.agg = agregar(est.pois, est.planificados);
+  est.agg = agregar(est.pois);
   est.escaneadas = new Set(est.celdas.map(c => clave(celdaDesdeId(c.celda))));
   fijar('pois', { type: 'FeatureCollection', features: est.pois.filter(p => p.tipo !== 'ruta').map(p => ({
     type: 'Feature', properties: { id: p.id, tipo: p.tipo, nombre: p.nombre || null }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })) });
-  fijar('plan', { type: 'FeatureCollection', features: est.planificados.filter(p => p.estado !== 'aceptado').map(p => ({
-    type: 'Feature', properties: { id: p.id, nombre: p.nombre, estado: p.estado }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })) });
   const ocup = [];
   for (const r of est.agg.l17.values()) {
-    const tipo = r.paradas + r.gimnasios > 0 ? 'parada' : r.nodos > 0 ? 'nodo' : r.plan > 0 ? 'plan' : null;
+    const tipo = r.paradas + r.gimnasios > 0 ? 'parada' : r.nodos > 0 ? 'nodo' : null;
     if (tipo) ocup.push(poligono(r.celda, { ocup: tipo }));
   }
   fijar('c17ocup', { type: 'FeatureCollection', features: ocup });
@@ -155,7 +140,6 @@ function aplicarCapas() {
   const vis = (id, on) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   vis('c14', est.capas.l14); vis('c14-borde', est.capas.l14); vis('c14etq', est.capas.l14);
   vis('c17', est.capas.l17); vis('c17-borde', est.capas.l17); vis('c17ocup', est.capas.l17);
-  vis('plan', est.capas.plan); vis('plan-etq', est.capas.plan);
   vis('radio', est.capas.radio); vis('cobertura', est.capas.cobertura);
   const tipos = ['pokeparada', 'gimnasio', 'nodo'].filter(t => est.capas[t]);
   const filtro = ['in', ['get', 'tipo'], ['literal', tipos]];
@@ -177,8 +161,6 @@ function aplicarBase() {
     map.setPaintProperty(l, 'text-color', sat ? '#ffffff' : '#1C2B22');
     map.setPaintProperty(l, 'text-halo-color', sat ? 'rgba(0,0,0,0.75)' : 'rgba(255,255,255,0.85)');
   }
-  map.setPaintProperty('plan-etq', 'text-color', sat ? '#FFE082' : '#7a4f00');
-  map.setPaintProperty('plan-etq', 'text-halo-color', sat ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.9)');
 }
 
 // ---------------------------------------------------------------- Inspector L14
@@ -187,7 +169,6 @@ function inspeccionar(c14) {
   fijar('sel14', { type: 'FeatureCollection', features: [poligono(c14)] });
   const r = est.agg.l14.get(clave(c14));
   const s = estadoL14(r);
-  const plan = r?.plan || 0;
   const ocupadas17 = [...est.agg.l17.values()].filter(x => clave(padre(x.celda, 14)) === clave(c14) && x.paradas + x.gimnasios > 0).length;
   // Sectores escaneados (16 sectores L16). Cuenta si está escaneada la propia celda, su padre L13 o el sector/su padre L15.
   const E = est.escaneadas;
@@ -211,10 +192,6 @@ function inspeccionar(c14) {
   if (!s.n) frase = 'Aún no hay pokeparadas. Con <strong>2</strong> aparece el primer gimnasio.';
   else if (s.siguiente == null) frase = 'Tiene el máximo de <strong>3 gimnasios</strong>.';
   else frase = `Falta${s.faltan === 1 ? '' : 'n'} <strong>${s.faltan}</strong> para el gimnasio n.º ${s.esperado + 1}.`;
-  if (plan && s.siguiente != null) {
-    const conPlan = gimnasiosEsperados(s.conPlan);
-    frase += conPlan > s.esperado ? ` Con los ${plan} planificados se llegaría a ${conPlan}.` : ` Los ${plan} planificados aún no alcanzan.`;
-  }
   const alertas = [];
   if (s.n && s.actuales !== s.esperado) alertas.push(`El mapa muestra ${s.actuales} gimnasio${s.actuales === 1 ? '' : 's'} y la regla indica ${s.esperado}. Puede haber gimnasios patrocinados o zonas sin escanear.`);
   if (escaneados < 16) alertas.push(escaneados
@@ -226,7 +203,7 @@ function inspeccionar(c14) {
     <p class="insp-cifra">${s.n}<small>pokeparadas y gimnasios</small></p>
     <p class="insp-frase">${frase}</p>
     <div class="medidor" role="img" aria-label="${s.n} de 20 para el máximo de gimnasios">
-      <div class="medidor-pista"><div class="medidor-plan" style="width:${pct(s.conPlan)}"></div><div class="medidor-real" style="width:${pct(s.n)}"></div></div>
+      <div class="medidor-pista"><div class="medidor-real" style="width:${pct(s.n)}"></div></div>
       ${UMBRALES_GIM.map(u => `<div class="medidor-marca" style="left:${pct(u)}"><span>${u}</span></div>`).join('')}
     </div>
     <p class="nota medidor-leyenda">Con 2, 6 y 20 pokeparadas aparecen el 1.º, 2.º y 3.er gimnasio.</p>
@@ -234,7 +211,6 @@ function inspeccionar(c14) {
       <div><dt>Paradas</dt><dd>${r?.paradas || 0}</dd></div>
       <div><dt>Gimnasios</dt><dd>${s.actuales}</dd></div>
       <div><dt>Nodos</dt><dd>${r?.nodos || 0}</dd></div>
-      <div><dt>Planificados</dt><dd>${plan}</dd></div>
     </dl>
     <p class="nota">${ocupadas17} de 64 celdas L17 ocupadas. Los nodos no cuentan para gimnasios.</p>
     ${alertas.map(a => `<p class="insp-alerta">${a}</p>`).join('')}`;
@@ -254,71 +230,16 @@ function popupPoi(f, lngLat) {
     <a href="${gmaps}" target="_blank" rel="noopener">Abrir en Google Maps</a></div>`).addTo(map);
 }
 
-/** Análisis de un punto candidato: celda L17, cercanía y efecto en la L14. */
-function analizar(lng, lat, ignorarId) {
-  const out = [];
-  const c17 = celdaDe(lat, lng, 17), r17 = est.agg.l17.get(clave(c17));
-  if (r17 && r17.paradas + r17.gimnasios > 0) out.push({ t: 'Esta celda L17 ya tiene una pokeparada o gimnasio: el nuevo POI saldría como nodo energético.' });
-  else if (r17 && r17.plan > (ignorarId ? 1 : 0)) out.push({ t: 'Ya hay otro punto planificado en esta celda L17: solo uno puede ser pokeparada.' });
-  else out.push({ t: 'Celda L17 libre: saldría como pokeparada.', bien: true });
-  let cerca = null;
-  for (const p of est.pois) {
-    if (Math.abs(p.lat - lat) > 0.0005 || Math.abs(p.lng - lng) > 0.0007) continue;
-    const d = distanciaM({ lat, lng }, p);
-    if (d < DISTANCIA_MINIMA_M && (!cerca || d < cerca.d)) cerca = { d, p };
-  }
-  if (cerca) out.push({ t: `Está a ${Math.round(cerca.d)} m de "${cerca.p.nombre || TIPO_TXT[cerca.p.tipo]}": podría bloquearse por cercanía.` });
-  if (!(r17 && r17.paradas + r17.gimnasios > 0)) {
-    const r14 = est.agg.l14.get(clave(celdaDe(lat, lng, 14)));
-    const n = estadoL14(r14).n + 1, antes = gimnasiosEsperados(n - 1), despues = gimnasiosEsperados(n);
-    out.push(despues > antes ? { t: `Con este punto la celda L14 llega a ${n}: aparecería el gimnasio n.º ${despues}.`, bien: true }
-      : { t: `La celda L14 quedaría con ${n} pokeparadas y gimnasios.`, bien: true });
-  }
-  return out;
-}
-
-function popupFormPlan(lngLat, existente) {
-  cerrarPopup();
-  const nodo = $('tpl-form-plan').content.firstElementChild.cloneNode(true);
-  const f = nodo.elements;
-  if (existente) { f.nombre.value = existente.nombre; f.estado.value = existente.estado; f.notas.value = existente.notas || ''; nodo.querySelector('[data-accion=borrar]').hidden = false; }
-  nodo.querySelector('.alertas').innerHTML = analizar(lngLat.lng, lngLat.lat, existente?.id).map(a => `<li class="${a.bien ? 'bien' : ''}">${esc(a.t)}</li>`).join('');
-  const guardar = async (borrar) => {
-    const btns = nodo.querySelectorAll('button'); btns.forEach(b => b.disabled = true);
-    try {
-      await datos.guardarPlanificado(est.clave, { id: existente?.id, lat: lngLat.lat, lng: lngLat.lng, nombre: f.nombre.value.trim(), estado: f.estado.value, notas: f.notas.value.trim() }, borrar);
-      cerrarPopup(); avisar(borrar ? 'Punto borrado.' : 'Punto guardado.');
-      est.agregando = false; pintarEdicion();
-      await sincronizar();
-    } catch (e) { avisar(`No se pudo guardar: ${e.message}`); btns.forEach(b => b.disabled = false); }
-  };
-  nodo.addEventListener('submit', e => { e.preventDefault(); guardar(false); });
-  nodo.querySelector('[data-accion=borrar]').addEventListener('click', () => { if (confirm('¿Borrar este punto planificado?')) guardar(true); });
-  est.popup = new maplibregl.Popup({ maxWidth: '300px', closeOnClick: false }).setLngLat(lngLat).setDOMContent(nodo).addTo(map);
-  setTimeout(() => f.nombre.focus(), 50);
-}
-
-function popupPlan(f) {
-  const p = est.planificados.find(x => x.id === f.properties.id); if (!p) return;
-  if (est.clave) return popupFormPlan({ lng: p.lng, lat: p.lat }, p);
-  cerrarPopup();
-  est.popup = new maplibregl.Popup({ maxWidth: '280px' }).setLngLat([p.lng, p.lat]).setHTML(`
-    <div class="pop"><h3>${esc(p.nombre)}</h3><p class="tipo">Planificado · ${ESTADO_TXT[p.estado]}</p>${p.notas ? `<p>${esc(p.notas)}</p>` : ''}
-    <ul class="alertas">${analizar(p.lng, p.lat, p.id).map(a => `<li class="${a.bien ? 'bien' : ''}">${esc(a.t)}</li>`).join('')}</ul></div>`).addTo(map);
-}
-
 map.on('click', e => {
-  if (est.agregando) { popupFormPlan(e.lngLat, null); return; }
-  const capas = ['plan', 'pois'].filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
+  const capas = ['pois'].filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
   const f = map.queryRenderedFeatures(e.point, { layers: capas })[0];
   inspeccionar(celdaDe(e.lngLat.lat, e.lngLat.lng, 14));
-  if (f?.layer.id === 'plan') popupPlan(f);
-  else if (f?.layer.id === 'pois') popupPoi(f, e.lngLat);
+  if (f?.layer.id === 'pois') popupPoi(f, e.lngLat);
 });
 
 // ---------------------------------------------------------------- Datos
 async function cargarCache() {
-  [est.pois, est.planificados, est.celdas] = await Promise.all([datos.todos('pois'), datos.todos('planificados'), datos.todos('celdas_escaneadas')]);
+  [est.pois, est.celdas] = await Promise.all([datos.todos('pois'), datos.todos('celdas_escaneadas')]);
   dibujarDatos();
   await pintarEstadoSync();
 }
@@ -360,48 +281,18 @@ $('sincronizar').addEventListener('click', sincronizar);
 function visibles() {
   const b = map.getBounds();
   const dentro = p => b.contains([p.lng, p.lat]);
-  return [est.pois.filter(dentro), est.planificados.filter(dentro)];
+  return est.pois.filter(dentro);
 }
 const fecha = () => new Date().toISOString().slice(0, 10);
-$('exp-csv').addEventListener('click', () => descargar(`ppcell-${fecha()}.csv`, aCSV(...visibles()), 'text/csv;charset=utf-8'));
-$('exp-geojson').addEventListener('click', () => descargar(`ppcell-${fecha()}.geojson`, aGeoJSON(...visibles()), 'application/geo+json'));
-$('exp-kml').addEventListener('click', () => descargar(`ppcell-${fecha()}.kml`, aKML(...visibles()), 'application/vnd.google-earth.kml+xml'));
+$('exp-csv').addEventListener('click', () => descargar(`ppcell-${fecha()}.csv`, aCSV(visibles()), 'text/csv;charset=utf-8'));
+$('exp-geojson').addEventListener('click', () => descargar(`ppcell-${fecha()}.geojson`, aGeoJSON(visibles()), 'application/geo+json'));
+$('exp-kml').addEventListener('click', () => descargar(`ppcell-${fecha()}.kml`, aKML(visibles()), 'application/vnd.google-earth.kml+xml'));
 
 $('plegar').addEventListener('click', () => {
   const p = $('panel'), plegado = p.classList.toggle('plegado');
   $('plegar').setAttribute('aria-expanded', String(!plegado));
 });
 if (matchMedia('(max-width: 720px)').matches) { $('panel').classList.add('plegado'); $('plegar').setAttribute('aria-expanded', 'false'); }
-
-let avisoT;
-function avisar(texto) {
-  const a = $('aviso'); a.textContent = texto; a.hidden = false;
-  clearTimeout(avisoT); avisoT = setTimeout(() => { a.hidden = true; }, 3500);
-}
-
-// ---------------------------------------------------------------- Edición
-function pintarEdicion() {
-  $('plan-bloqueado').hidden = !!est.clave;
-  $('plan-activo').hidden = !est.clave;
-  $('modo-agregar').setAttribute('aria-pressed', String(est.agregando));
-  $('modo-agregar').textContent = est.agregando ? 'Toca el mapa… (cancelar)' : 'Marcar punto planificado';
-  document.body.classList.toggle('agregando', est.agregando);
-}
-$('activar-edicion').addEventListener('click', async () => {
-  const c = $('clave').value.trim();
-  if (!c) { $('clave-msg').textContent = 'Escribe tu clave personal.'; return; }
-  $('activar-edicion').disabled = true; $('clave-msg').textContent = '';
-  try {
-    await datos.verificarClave(c);
-    est.clave = c; localStorage.setItem('ppcell_clave', c); $('clave').value = '';
-    pintarEdicion(); avisar('Modo edición activado en este dispositivo.');
-  } catch (e) { $('clave-msg').textContent = e.message === 'clave inválida' ? 'La clave no es válida o fue desactivada.' : `No se pudo verificar: ${e.message}`; }
-  $('activar-edicion').disabled = false;
-});
-$('modo-agregar').addEventListener('click', () => { est.agregando = !est.agregando; if (!est.agregando) cerrarPopup(); pintarEdicion(); });
-$('cerrar-edicion').addEventListener('click', () => { est.clave = null; est.agregando = false; localStorage.removeItem('ppcell_clave'); cerrarPopup(); pintarEdicion(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && est.agregando) { est.agregando = false; pintarEdicion(); } });
-pintarEdicion();
 
 // ---------------------------------------------------------------- Búsqueda (Nominatim / OpenStreetMap)
 const lista = $('buscar-resultados');

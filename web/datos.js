@@ -4,7 +4,6 @@ import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 const DB = 'ppcell', VERSION = 1;
 const TABLAS = {
   pois:              { campos: 'id,tipo,lat,lng,nombre,imagen,updated_at,deleted_at', clave: 'id' },
-  planificados:      { campos: 'id,lat,lng,nombre,estado,notas,updated_at,deleted_at', clave: 'id' },
   celdas_escaneadas: { campos: 'celda,nivel,escaneada,updated_at', clave: 'celda' },
 };
 const SOLAPE_MS = 5 * 60 * 1000;   // vuelve a pedir 5 min hacia atrás por transacciones que confirmaron tarde
@@ -65,7 +64,7 @@ async function sincronizarTabla(tabla) {
   return cambios;
 }
 
-/** Sincroniza todo. Devuelve { pois, planificados, celdas_escaneadas } con el número de filas recibidas. */
+/** Sincroniza todo. Devuelve { pois, celdas_escaneadas } con el número de filas recibidas. */
 export async function sincronizar() {
   const out = {};
   for (const t of Object.keys(TABLAS)) out[t] = await sincronizarTabla(t);
@@ -80,16 +79,4 @@ export async function reiniciarCache() {
   const t = await tx(nombres, 'readwrite');
   for (const n of nombres) t.objectStore(n).clear();
   await fin(t);
-}
-
-// ---------- Edición (requiere clave personal) ----------
-export async function verificarClave(clave) {
-  await pedir('rpc/importar_pois', { method: 'POST', body: JSON.stringify({ p_clave: clave, p_pois: [], p_celdas: [] }) });
-  return true;
-}
-export async function guardarPlanificado(clave, p, borrar = false) {
-  return pedir('rpc/guardar_planificado', {
-    method: 'POST',
-    body: JSON.stringify({ p_clave: clave, p_id: p.id || null, p_lat: p.lat, p_lng: p.lng, p_nombre: p.nombre, p_estado: p.estado || 'idea', p_notas: p.notas || null, p_borrar: borrar }),
-  });
 }

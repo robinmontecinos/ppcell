@@ -8,16 +8,15 @@ export function siguienteUmbral(n) { return UMBRALES_GIM.find(u => n < u) ?? nul
 
 export const DISTANCIA_MINIMA_M = 20;     // separación mínima aproximada entre POIs
 export const CUENTAN_PARA_GIM = new Set(['pokeparada', 'gimnasio']);   // los nodos no suman
-export const PLAN_ACTIVO = new Set(['idea', 'postulado']);            // planificados que aún no existen en el juego
 
 /**
- * Agrega POIs y planificados por celda.
+ * Agrega los POIs por celda.
  * Devuelve { l14: Map(clave → resumen), l17: Map(clave → resumen) }.
  */
-export function agregar(pois, planificados) {
+export function agregar(pois) {
   const l14 = new Map(), l17 = new Map();
-  const base14 = c => ({ celda: c, paradas: 0, gimnasios: 0, nodos: 0, plan: 0, pois: [] });
-  const base17 = c => ({ celda: c, paradas: 0, gimnasios: 0, nodos: 0, plan: 0 });
+  const base14 = c => ({ celda: c, paradas: 0, gimnasios: 0, nodos: 0, pois: [] });
+  const base17 = c => ({ celda: c, paradas: 0, gimnasios: 0, nodos: 0 });
   for (const p of pois) {
     if (p.tipo === 'ruta') continue;
     const c14 = celdaDe(p.lat, p.lng, 14), c17 = celdaDe(p.lat, p.lng, 17);
@@ -25,13 +24,6 @@ export function agregar(pois, planificados) {
     const b = l17.get(clave(c17)) ?? l17.set(clave(c17), base17(c17)).get(clave(c17));
     const campo = p.tipo === 'pokeparada' ? 'paradas' : p.tipo === 'gimnasio' ? 'gimnasios' : 'nodos';
     a[campo]++; b[campo]++; a.pois.push(p);
-  }
-  for (const p of planificados) {
-    if (!PLAN_ACTIVO.has(p.estado)) continue;
-    const c14 = celdaDe(p.lat, p.lng, 14), c17 = celdaDe(p.lat, p.lng, 17);
-    const a = l14.get(clave(c14)) ?? l14.set(clave(c14), base14(c14)).get(clave(c14));
-    const b = l17.get(clave(c17)) ?? l17.set(clave(c17), base17(c17)).get(clave(c17));
-    a.plan++; b.plan++;
   }
   return { l14, l17 };
 }
@@ -41,7 +33,7 @@ export function estadoL14(r) {
   const n = (r?.paradas || 0) + (r?.gimnasios || 0);
   const esperado = gimnasiosEsperados(n);
   const sig = siguienteUmbral(n);
-  return { n, esperado, actuales: r?.gimnasios || 0, faltan: sig == null ? 0 : sig - n, siguiente: sig, conPlan: n + (r?.plan || 0) };
+  return { n, esperado, actuales: r?.gimnasios || 0, faltan: sig == null ? 0 : sig - n, siguiente: sig };
 }
 
 /** Distancia en metros (haversine). */

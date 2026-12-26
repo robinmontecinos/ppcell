@@ -72,7 +72,7 @@ En el repositorio, Settings → Pages → Source debe estar en **GitHub Actions*
 ## Seguridad
 
 - La web usa la clave pública (publishable) de Supabase: solo puede leer.
-- Escribir solo es posible mediante las funciones `importar_pois` y `guardar_planificado`, que validan la clave personal contra su hash. Las tablas no aceptan escrituras directas.
+- Escribir solo es posible mediante la función `importar_pois`, que valida la clave personal contra su hash. Las tablas no aceptan escrituras directas. (La tabla `planificados` y la función `guardar_planificado` siguen en la base, pero la web ya no las usa.)
 - Nunca pongas la clave `service_role` / secret en la web ni en la extensión.
 
 ## Créditos de mapas
