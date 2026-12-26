@@ -1,0 +1,47 @@
+:root {
+  --bosque: #1f3d2b;
+  --musgo: #2f6b3a;
+  --helecho: #8fc79a;
+  --niebla: #eef3ee;
+  --tinta: #17211b;
+  --rojo: #b3261e;
+}
+* { box-sizing: border-box; }
+body {
+  width: 320px; margin: 0; padding: 14px 16px 12px;
+  font: 13px/1.45 "Segoe UI", system-ui, sans-serif;
+  color: var(--tinta); background: var(--niebla);
+}
+header { margin-bottom: 10px; }
+h1 { font-size: 16px; margin: 0; color: var(--bosque); letter-spacing: -0.01em; }
+.estado { margin: 2px 0 0; font-weight: 600; }
+.estado.ok { color: var(--musgo); }
+.estado.alerta { color: var(--rojo); }
+section { margin-bottom: 12px; }
+label { display: block; font-weight: 600; margin-bottom: 4px; }
+.fila { display: flex; gap: 6px; }
+input {
+  flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid #b9c9bc; border-radius: 6px;
+  font: inherit; background: #fff;
+}
+input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--musgo); outline-offset: 1px; }
+button {
+  padding: 6px 12px; border: 0; border-radius: 6px; cursor: pointer;
+  font: inherit; font-weight: 600; color: #fff; background: var(--musgo);
+}
+button:hover { background: var(--bosque); }
+button.secundario { background: transparent; color: var(--bosque); box-shadow: inset 0 0 0 1px var(--musgo); }
+button.secundario:hover { background: #dfe9e0; }
+button:disabled { opacity: .5; cursor: default; }
+.acciones { display: flex; gap: 8px; }
+.cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
+.cifras div { background: #fff; border-radius: 6px; padding: 6px 8px; }
+dt { font-size: 11px; color: #4b5a4f; }
+dd { margin: 0; font-size: 18px; font-weight: 700; color: var(--bosque); font-variant-numeric: tabular-nums; }
+.msg { margin: 4px 0 0; font-size: 12px; color: #4b5a4f; min-height: 1em; }
+.msg.error { color: var(--rojo); }
+.msg.consejo { color: #7a4f00; }
+.msg:empty { display: none; }
+footer { border-top: 1px solid #cfdcd1; padding-top: 8px; font-size: 12px; color: #4b5a4f; }
+footer p { margin: 0 0 4px; }
+a { color: var(--musgo); font-weight: 600; }

@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "PPCell Importador",
+  "version": "0.1.0",
+  "description": "Guarda las pokeparadas, gimnasios y nodos que ves en el mapa oficial de Pokémon GO y los sube al mapa comunitario PPCell.",
+  "permissions": ["storage", "unlimitedStorage", "alarms"],
+  "host_permissions": ["https://tdnadyrojarijxvnpdvk.supabase.co/*"],
+  "background": { "service_worker": "sw.js", "type": "module" },
+  "action": { "default_popup": "popup.html", "default_title": "PPCell Importador" },
+  "content_scripts": [
+    {
+      "matches": ["https://pokemongo.com/gamemap*", "https://pokemongo.com/*/map*"],
+      "js": ["captura-main.js"],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["https://pokemongo.com/gamemap*", "https://pokemongo.com/*/map*"],
+      "js": ["puente.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}

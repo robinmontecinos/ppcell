@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>PPCell Importador</h1>
+    <p id="estado" class="estado">Cargando…</p>
+  </header>
+
+  <section id="seccion-clave">
+    <label for="clave">Clave personal</label>
+    <div class="fila">
+      <input id="clave" type="password" autocomplete="off" spellcheck="false" placeholder="ppc_…">
+      <button id="guardar-clave">Verificar</button>
+    </div>
+    <p id="msg-clave" class="msg"></p>
+  </section>
+
+  <section>
+    <dl class="cifras">
+      <div><dt>Pendientes</dt><dd id="pendientes">0</dd></div>
+      <div><dt>Subidos</dt><dd id="subidos">0</dd></div>
+      <div><dt>Nuevos en el mapa</dt><dd id="nuevos">0</dd></div>
+      <div><dt>Celdas por subir</dt><dd id="celdas">0</dd></div>
+    </dl>
+    <p id="ultimo" class="msg"></p>
+    <p id="error" class="msg error"></p>
+    <p id="consejo" class="msg consejo"></p>
+  </section>
+
+  <section class="acciones">
+    <button id="subir">Subir ahora</button>
+    <button id="pausar" class="secundario">Pausar captura</button>
+  </section>
+
+  <footer>
+    <p>Recorre cada zona con el zoom al máximo, dos veces: sin filtros (gimnasios y nodos) y con el filtro PokéStops (pokeparadas).</p>
+    <a id="abrir-mapa" href="https://pokemongo.com/en/map" target="_blank">Abrir mapa oficial</a>
+  </footer>
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

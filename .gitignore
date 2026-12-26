@@ -1,0 +1,11 @@
+# Secretos y datos personales
+.secretos/
+.chrome-perfil/
+captura/
+
+# Dependencias y builds
+node_modules/
+dist/
+*.zip
+*.crx
+*.pem
