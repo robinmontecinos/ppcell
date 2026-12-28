@@ -1,4 +1,4 @@
-/* PPCell · aparato de campo inspirado en una pokédex: carcasa roja, pantalla LCD y teclas. */
+/* PPCell · aparato de propo inspirado en una pokédex: carcasa roja, pantalla LCD y teclas. */
 :root {
   --carcasa: #CF2E3E;
   --carcasa-osc: #9C1C2B;
@@ -205,3 +205,53 @@ button:disabled { opacity: .55; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Pestañas Celdas / Propuesta ---------- */
+[hidden] { display: none !important; }
+.pestanas { display: flex; gap: 6px; margin: -4px 0 14px; }
+.pestanas button {
+  flex: 1; padding: 8px 0; border: 0; border-radius: 10px; font-size: 15px; font-weight: 700; font-variation-settings: "wdth" 88;
+  background: var(--carcasa-osc); color: #f3c5ca; box-shadow: inset 0 -3px 0 var(--carcasa-hondo);
+}
+.pestanas button[aria-selected="true"] { background: var(--tecla); color: var(--tinta); box-shadow: inset 0 -3px 0 var(--bisel-sombra); }
+
+/* ---------- Propuesta ---------- */
+.prop { margin-bottom: 18px; }
+.dex h2.sub { margin-top: 16px; }
+.rotulo { display: block; margin: 0 0 4px; font-size: 13px; font-weight: 600; color: #fff; }
+.ranura {
+  width: 100%; margin-bottom: 10px; padding: 9px 12px; border: 0; border-radius: 10px; font: inherit; font-size: 15px;
+  color: #fff; background: var(--carcasa-hondo); box-shadow: inset 0 2px 5px rgba(0,0,0,.45);
+}
+.ranura::placeholder { color: #f3c5ca; }
+.teclas.tipos { grid-template-columns: repeat(3, 1fr); margin-bottom: 10px; }
+.teclas.tipos .tecla { padding-right: 22px; font-size: 13px; }
+.boton-goma.ancho { width: 100%; padding: 11px 18px; }
+.boton-goma[aria-pressed="true"] { background: var(--led-a); color: var(--tinta); box-shadow: 0 1px 0 #000; transform: translateY(2px); }
+.boton-chico.oscuro { margin-top: 4px; background: var(--carcasa); }
+#prop-borrar { margin-top: 10px; }
+.lcd-nota { margin: 6px 0 0; font-size: 12px; color: var(--tinta-suave); }
+button.lcd-alerta { display: block; width: 100%; border: 0; text-align: left; font: inherit; font-size: 13.5px; cursor: pointer; }
+button.lcd-alerta:hover { background: rgba(207,46,62,.2); }
+.pop-rotulo { display: grid; gap: 3px; margin: 6px 0; font-size: 13px; font-weight: 600; }
+.pop-rotulo select { padding: 6px 8px; border: 1px solid #c9c2b8; border-radius: 8px; font: inherit; background: #fff; }
+
+/* ---------- Avisos y medición ---------- */
+.aviso, .medida-chip {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 4; max-width: calc(100vw - 32px);
+  padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600;
+  background: var(--lcd); color: var(--tinta); box-shadow: inset 0 0 0 2px rgba(23,48,31,.3), 0 6px 18px rgba(0,0,0,.4);
+}
+.aviso { bottom: 28px; }
+.medida-chip { top: 14px; display: flex; align-items: center; gap: 12px; }
+.medida-chip button { padding: 5px 12px; border: 0; border-radius: 99px; background: var(--goma); color: #fff; font-weight: 700; }
+#btn-medir[aria-pressed="true"] { background-color: var(--led-a); }
+#btn-medir svg { display: block; margin: auto; color: var(--tinta); }
+body.agregando #mapa .maplibregl-canvas { cursor: crosshair; }
+@media (max-width: 720px) {
+  .aviso { bottom: calc(64vh + 12px); }
+  .medida-chip { top: 10px; font-size: 13px; }
+}
+.ajustes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ajustes .rotulo { display: flex; flex-direction: column; gap: 4px; }
+.ajustes .ranura { width: 100%; }

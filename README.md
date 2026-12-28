@@ -19,6 +19,12 @@ Foco inicial: Región de Los Ríos. Los datos no están limitados a una región.
 - Celda L14: con 2, 6 y 20 pokeparadas + gimnasios aparecen el 1.º, 2.º y 3.er gimnasio. Los nodos no cuentan.
 - Distancia mínima aproximada entre POIs: 20 m (capa "Radio de 20 m").
 
+## Puntos nuevos y regla de medir
+
+- La pestaña "Puntos nuevos" sirve para marcar gimnasios, pokeparadas y nodos propuestos. Cada persona fija la distancia mínima y, si quiere, un máximo de puntos. Los puntos se guardan solo en su navegador.
+- Se descargan como CSV con un bloque por tipo, o como capas CSV para Google My Maps: una de puntos nuevos y otra de POIs existentes cercanos.
+- El botón de regla del mapa mide distancias por tramos. Esc termina.
+
 ## Cómo importar datos (personas con la extensión)
 
 1. Instala la extensión (ver abajo) y pega tu clave personal en su ventana.

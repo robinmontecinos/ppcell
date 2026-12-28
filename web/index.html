@@ -31,12 +31,47 @@
       <ul id="buscar-resultados" class="resultados" hidden></ul>
     </form>
 
+    <div class="pestanas" role="tablist" aria-label="Herramienta">
+      <button id="tab-celdas" role="tab" type="button" aria-selected="true">Celdas</button>
+      <button id="tab-prop" role="tab" type="button" aria-selected="false">Puntos nuevos</button>
+    </div>
+
     <section class="bisel" aria-label="Lectura de la celda">
       <span class="bisel-luces" aria-hidden="true"><i></i><i></i></span>
-      <div id="inspector" class="lcd" aria-live="polite">
+      <div id="inspector" class="lcd" data-modo="celdas" aria-live="polite">
         <p class="lcd-vacio">Toca el mapa para leer la celda de gimnasios de ese lugar.</p>
       </div>
+      <div id="prop-lcd" class="lcd" data-modo="prop" aria-live="polite" hidden></div>
       <span class="bisel-rejilla" aria-hidden="true"></span>
+    </section>
+
+    <section class="prop" data-modo="prop" aria-labelledby="t-prop" hidden>
+      <h2 id="t-prop">Puntos nuevos</h2>
+      <label class="rotulo" for="prop-nombre">Nombre de la comunidad</label>
+      <input id="prop-nombre" class="ranura" type="text" maxlength="80" placeholder="Ej. Pokémon GO Valdivia" autocomplete="off">
+      <div class="ajustes">
+        <label class="rotulo" for="prop-min">Distancia mínima (m)
+          <input id="prop-min" class="ranura" type="number" min="1" max="500" step="1" inputmode="numeric"></label>
+        <label class="rotulo" for="prop-max">Máximo de puntos
+          <input id="prop-max" class="ranura" type="number" min="1" step="1" inputmode="numeric" placeholder="Sin límite"></label>
+      </div>
+      <div class="teclas tipos" role="radiogroup" aria-label="Tipo de punto a agregar">
+        <label class="tecla"><input type="radio" name="prop-tipo" value="gimnasio" checked><span class="muestra punto gimnasio"></span>Gimnasio</label>
+        <label class="tecla"><input type="radio" name="prop-tipo" value="pokeparada"><span class="muestra punto parada"></span>Pokeparada</label>
+        <label class="tecla"><input type="radio" name="prop-tipo" value="nodo"><span class="muestra punto nodo"></span>Nodo</label>
+      </div>
+      <button id="prop-agregar" type="button" class="boton-goma ancho" aria-pressed="false">Agregar puntos</button>
+      <p class="datos-nota">Arrastra un punto para moverlo y tócalo para cambiar su tipo o borrarlo. Cada círculo marca la distancia mínima.</p>
+      <h2 class="sub">Descargar</h2>
+      <div class="datos-botones">
+        <button id="prop-csv" type="button" class="boton-goma">CSV por tipo</button>
+        <span class="exportar" role="group" aria-label="Capas para Google My Maps">
+          <button id="prop-mm-nuevos" type="button" class="boton-chico">Nuevos (My Maps)</button>
+          <button id="prop-mm-existentes" type="button" class="boton-chico">Existentes (My Maps)</button>
+        </span>
+      </div>
+      <p class="datos-nota">El CSV por tipo pone gimnasios, pokeparadas y nodos en columnas separadas. Los archivos de My Maps se importan como capas: existentes y nuevos.</p>
+      <button id="prop-borrar" type="button" class="boton-chico">Borrar los puntos nuevos</button>
     </section>
 
     <section class="botonera" aria-labelledby="t-capas">
@@ -56,7 +91,7 @@
       </div>
     </section>
 
-    <section class="datos" aria-labelledby="t-datos">
+    <section class="datos" data-modo="celdas" aria-labelledby="t-datos">
       <h2 id="t-datos">Datos</h2>
       <p id="sync-estado" class="datos-estado">Cargando datos guardados…</p>
       <div class="datos-botones">
@@ -71,6 +106,12 @@
     </section>
   </div>
 </aside>
+
+<div id="aviso" class="aviso" role="status" hidden></div>
+<div id="medida-chip" class="medida-chip" role="status" hidden>
+  <span id="medida-texto">Toca el mapa para empezar a medir.</span>
+  <button id="medida-terminar" type="button">Terminar</button>
+</div>
 
 <script type="module" src="app.js"></script>
 </body>
